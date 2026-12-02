@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Replaced by `flutter build web --base-href`. The app is served at /app/. -->
+  <base href="/app/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Cart Logic: air cart planning, product allocation and seeding logistics. Works offline.">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- Home-screen app on iPhone / Android -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cart Logic">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="manifest" href="manifest.json">
+
+  <title>Cart Logic</title>
+
+  <style>
+    html, body { margin: 0; background: #FFFFFF; }
+    #cl-loading {
+      position: fixed; inset: 0; display: flex; align-items: center;
+      justify-content: center; background: #FFFFFF; z-index: 1;
+    }
+    #cl-loading img { width: 120px; height: 120px; }
+    .cl-banner {
+      position: fixed; left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 2147483647; background: #1F2937; color: #FFFFFF;
+      border-radius: 14px; padding: 14px 44px 14px 16px;
+      font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 6px 24px rgba(0,0,0,.25); display: none;
+    }
+    .cl-banner b { font-weight: 600; }
+    .cl-banner .cl-close {
+      position: absolute; top: 6px; right: 6px; width: 34px; height: 34px;
+      border: 0; background: transparent; color: #FFFFFF; font-size: 22px;
+      line-height: 34px; cursor: pointer;
+    }
+    .cl-banner .cl-install {
+      margin-top: 10px; border: 0; border-radius: 8px; padding: 8px 14px;
+      background: #FFFFFF; color: #1F2937; font: inherit; font-weight: 600;
+      cursor: pointer;
+    }
+    .cl-share {
+      display: inline-block; width: 16px; height: 18px; vertical-align: -3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="cl-loading"><img src="icons/Icon-192.png" alt="Cart Logic"></div>
+
+  <!-- iPhone / iPad: there is no install prompt, so explain the steps. -->
+  <div id="cl-ios-banner" class="cl-banner" role="dialog" aria-label="Install Cart Logic">
+    <button class="cl-close" aria-label="Close">&times;</button>
+    <b>Install Cart Logic on your phone</b><br>
+    Tap the Share button
+    <svg class="cl-share" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 13V1M4 5l4-4 4 4M3 8H1.5v11h13V8H13"/></svg>
+    below, then <b>Add to Home Screen</b>. It then opens like an app and works without signal.
+  </div>
+
+  <!-- Android / Chrome: offer the browser's own install prompt. -->
+  <div id="cl-android-banner" class="cl-banner" role="dialog" aria-label="Install Cart Logic">
+    <button class="cl-close" aria-label="Close">&times;</button>
+    <b>Install Cart Logic on your phone</b><br>
+    It then opens like an app and works without signal.<br>
+    <button class="cl-install">Install</button>
+  </div>
+
+  <!-- Shown once, when the app has finished saving itself for offline use. -->
+  <div id="cl-offline-ready" class="cl-banner" role="status">
+    <button class="cl-close" aria-label="Close">&times;</button>
+    Cart Logic is saved on this phone and now works without signal.
+  </div>
+
+  <script>
+  (function () {
+    function store(k, v) {
+      try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+    }
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var ua = navigator.userAgent;
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var DISMISS = 'cl_install_banner_dismissed_at';
+    var recentlyDismissed = (Date.now() - Number(store(DISMISS) || 0)) < 7 * 24 * 3600 * 1000;
+
+    function wire(el, onClose) {
+      el.querySelector('.cl-close').addEventListener('click', function () {
+        el.style.display = 'none';
+        if (onClose) onClose();
+      });
+    }
+    var iosB = document.getElementById('cl-ios-banner');
+    var andB = document.getElementById('cl-android-banner');
+    var readyB = document.getElementById('cl-offline-ready');
+    wire(iosB, function () { store(DISMISS, String(Date.now())); });
+    wire(andB, function () { store(DISMISS, String(Date.now())); });
+    wire(readyB);
+
+    function later(fn) { setTimeout(fn, 2500); }
+
+    if (!standalone && !recentlyDismissed && isIOS) {
+      later(function () { iosB.style.display = 'block'; });
+    }
+
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      if (!standalone && !recentlyDismissed) later(function () { andB.style.display = 'block'; });
+    });
+    andB.querySelector('.cl-install').addEventListener('click', function () {
+      andB.style.display = 'none';
+      if (deferred) { deferred.prompt(); deferred = null; }
+    });
+    window.addEventListener('appinstalled', function () { andB.style.display = 'none'; });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'cl-offline-ready' && !store('cl_offline_ready_shown')) {
+          store('cl_offline_ready_shown', '1');
+          if (iosB.style.display !== 'block' && andB.style.display !== 'block') {
+            readyB.style.display = 'block';
+            setTimeout(function () { readyB.style.display = 'none'; }, 6000);
+          }
+        }
+      });
+    }
+
+    window.addEventListener('flutter-first-frame', function () {
+      var l = document.getElementById('cl-loading');
+      if (l) l.remove();
+    });
+  })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
