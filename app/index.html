@@ -29,46 +29,77 @@
     #cl-loading img { width: 120px; height: 120px; }
     .cl-banner {
       position: fixed; left: 12px; right: 12px;
-      bottom: calc(12px + env(safe-area-inset-bottom));
-      z-index: 2147483647; background: #1F2937; color: #FFFFFF;
-      border-radius: 14px; padding: 14px 44px 14px 16px;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      z-index: 2147483647; background: #FFFFFF; color: #1F2A44;
+      border-radius: 18px; padding: 16px 16px 14px;
       font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      box-shadow: 0 6px 24px rgba(0,0,0,.25); display: none;
+      box-shadow: 0 10px 40px rgba(31,42,68,.28), 0 0 0 1px rgba(31,42,68,.06);
+      display: none; max-width: 440px; margin: 0 auto;
     }
-    .cl-banner b { font-weight: 600; }
-    .cl-banner .cl-close {
-      position: absolute; top: 6px; right: 6px; width: 34px; height: 34px;
-      border: 0; background: transparent; color: #FFFFFF; font-size: 22px;
-      line-height: 34px; cursor: pointer;
+    .cl-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-right: 28px; }
+    .cl-head img { width: 48px; height: 48px; border-radius: 11px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+    .cl-title { font-size: 17px; font-weight: 700; }
+    .cl-sub { font-size: 13px; color: #5B6478; }
+    .cl-close {
+      position: absolute; top: 8px; right: 8px; width: 34px; height: 34px;
+      border: 0; border-radius: 17px; background: #F1F3F6; color: #5B6478;
+      font-size: 20px; line-height: 34px; cursor: pointer; padding: 0;
     }
-    .cl-banner .cl-install {
-      margin-top: 10px; border: 0; border-radius: 8px; padding: 8px 14px;
-      background: #FFFFFF; color: #1F2937; font: inherit; font-weight: 600;
-      cursor: pointer;
+    .cl-steps { list-style: none; margin: 0; padding: 0; }
+    .cl-steps li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #EEF0F3; }
+    .cl-num {
+      flex: none; width: 24px; height: 24px; border-radius: 12px; background: #3E8E2F;
+      color: #FFFFFF; font-size: 13px; font-weight: 700; text-align: center; line-height: 24px;
     }
-    .cl-share {
-      display: inline-block; width: 16px; height: 18px; vertical-align: -3px;
+    .cl-ico {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      min-width: 30px; height: 30px; padding: 0 6px; border-radius: 8px; background: #F1F3F6;
+      color: #0A66D8; font-weight: 700; letter-spacing: 1px;
     }
+    .cl-ico svg { width: 18px; height: 18px; }
+    .cl-note { font-size: 12px; color: #5B6478; margin-top: 6px; }
+    .cl-install {
+      display: block; width: 100%; margin-top: 4px; border: 0; border-radius: 12px; padding: 12px;
+      background: #3E8E2F; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+    }
+    .cl-arrow {
+      position: fixed; left: 50%; margin-left: -14px; z-index: 2147483647;
+      bottom: calc(2px + env(safe-area-inset-bottom)); width: 28px; height: 14px; display: none;
+      animation: cl-bounce 1.2s ease-in-out infinite;
+    }
+    @keyframes cl-bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+    #cl-offline-ready { padding: 14px 52px 14px 16px; }
   </style>
 </head>
 <body>
   <div id="cl-loading"><img src="icons/Icon-192.png" alt="Cart Logic"></div>
 
-  <!-- iPhone / iPad: there is no install prompt, so explain the steps. -->
-  <div id="cl-ios-banner" class="cl-banner" role="dialog" aria-label="Install Cart Logic">
+  <!-- iPhone / iPad: Apple does not let websites install themselves, so show the steps. -->
+  <div id="cl-ios-banner" class="cl-banner" role="dialog" aria-label="Get the Cart Logic app">
     <button class="cl-close" aria-label="Close">&times;</button>
-    <b>Install Cart Logic on your phone</b><br>
-    Tap the Share button
-    <svg class="cl-share" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 13V1M4 5l4-4 4 4M3 8H1.5v11h13V8H13"/></svg>
-    below, then <b>Add to Home Screen</b>. It then opens like an app and works without signal.
+    <div class="cl-head">
+      <img src="icons/apple-touch-icon.png" alt="">
+      <div><div class="cl-title">Get the Cart Logic app</div>
+      <div class="cl-sub">Opens from your home screen and works without signal.</div></div>
+    </div>
+    <ol class="cl-steps">
+      <li><span class="cl-num">1</span>Tap <span class="cl-ico">&bull;&bull;&bull;</span> at the bottom of Safari</li>
+      <li><span class="cl-num">2</span>Tap <span class="cl-ico"><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V1M4 5l4-4 4 4M3 8H1.5v11h13V8H13"/></svg></span> Share</li>
+      <li><span class="cl-num">3</span>Tap <span class="cl-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M10 6v8M6 10h8"/></svg></span> Add to Home Screen</li>
+    </ol>
+    <div class="cl-note">Don't see &bull;&bull;&bull;? Tap the Share button straight away.</div>
   </div>
+  <svg id="cl-arrow" class="cl-arrow" viewBox="0 0 28 14" aria-hidden="true"><path d="M2 2l12 10L26 2" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 2l12 10L26 2" fill="none" stroke="#3E8E2F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 
-  <!-- Android / Chrome: offer the browser's own install prompt. -->
-  <div id="cl-android-banner" class="cl-banner" role="dialog" aria-label="Install Cart Logic">
+  <!-- Android / Chrome: the browser can install it in one tap. -->
+  <div id="cl-android-banner" class="cl-banner" role="dialog" aria-label="Get the Cart Logic app">
     <button class="cl-close" aria-label="Close">&times;</button>
-    <b>Install Cart Logic on your phone</b><br>
-    It then opens like an app and works without signal.<br>
-    <button class="cl-install">Install</button>
+    <div class="cl-head">
+      <img src="icons/Icon-192.png" alt="">
+      <div><div class="cl-title">Get the Cart Logic app</div>
+      <div class="cl-sub">Opens from your home screen and works without signal.</div></div>
+    </div>
+    <button class="cl-install">Install app</button>
   </div>
 
   <!-- Shown once, when the app has finished saving itself for offline use. -->
@@ -97,14 +128,23 @@
     var iosB = document.getElementById('cl-ios-banner');
     var andB = document.getElementById('cl-android-banner');
     var readyB = document.getElementById('cl-offline-ready');
-    wire(iosB, function () { store(DISMISS, String(Date.now())); });
+    var arrow = document.getElementById('cl-arrow');
+    wire(iosB, function () { store(DISMISS, String(Date.now())); arrow.style.display = 'none'; });
     wire(andB, function () { store(DISMISS, String(Date.now())); });
     wire(readyB);
 
-    function later(fn) { setTimeout(fn, 2500); }
+    // Wait until the app's first-launch disclaimer has been accepted, so the
+    // install card never sits on top of it.
+    function later(fn) {
+      var tries = 0;
+      (function check() {
+        if (store('flutter.legal_first_launch_ack_v1') === 'true') { setTimeout(fn, 1200); return; }
+        if (++tries < 1800) setTimeout(check, 1000);
+      })();
+    }
 
     if (!standalone && !recentlyDismissed && isIOS) {
-      later(function () { iosB.style.display = 'block'; });
+      later(function () { iosB.style.display = 'block'; arrow.style.display = 'block'; });
     }
 
     var deferred = null;
