@@ -102,6 +102,13 @@
     <button class="cl-install">Install app</button>
   </div>
 
+  <!-- Shown when a newer version has downloaded while the app is open. -->
+  <div id="cl-update" class="cl-banner" role="status">
+    <button class="cl-close" aria-label="Close">&times;</button>
+    <div style="padding-right:28px;margin-bottom:10px">A new version of Cart Logic is ready.</div>
+    <button class="cl-install">Update now</button>
+  </div>
+
   <!-- Shown once, when the app has finished saving itself for offline use. -->
   <div id="cl-offline-ready" class="cl-banner" role="status">
     <button class="cl-close" aria-label="Close">&times;</button>
@@ -160,6 +167,16 @@
     window.addEventListener('appinstalled', function () { andB.style.display = 'none'; });
 
     if ('serviceWorker' in navigator) {
+      // A page that was already running from an older version gets a tap-to-update card.
+      var updB = document.getElementById('cl-update');
+      wire(updB);
+      updB.querySelector('.cl-install').addEventListener('click', function () { location.reload(); });
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) { hadController = true; return; }
+        iosB.style.display = 'none'; andB.style.display = 'none'; readyB.style.display = 'none';
+        updB.style.display = 'block';
+      });
       navigator.serviceWorker.addEventListener('message', function (e) {
         if (e.data && e.data.type === 'cl-offline-ready' && !store('cl_offline_ready_shown')) {
           store('cl_offline_ready_shown', '1');
