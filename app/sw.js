@@ -2,7 +2,7 @@
 // tool/build_web.sh fills in VERSION and the file lists at build time.
 'use strict';
 
-const VERSION = "86aaf48d2de0";
+const VERSION = "49eb96a70da7";
 const CACHE = 'cartlogic-' + VERSION;
 const CORE = ["./", ".last_build_id", "assets/AssetManifest.bin", "assets/AssetManifest.bin.json", "assets/FontManifest.json", "assets/NOTICES", "assets/assets/logo.png", "assets/assets/splash-stacked.png", "assets/fonts/MaterialIcons-Regular.otf", "assets/fonts/fallback/Roboto-Regular.ttf", "assets/packages/cupertino_icons/assets/CupertinoIcons.ttf", "assets/shaders/ink_sparkle.frag", "assets/shaders/stretch_effect.frag", "favicon.png", "flutter.js", "flutter_bootstrap.js", "icons/Icon-192.png", "icons/Icon-512.png", "icons/Icon-maskable-192.png", "icons/Icon-maskable-512.png", "icons/apple-touch-icon.png", "index.html", "main.dart.js", "manifest.json", "version.json"];
 // CanvasKit (the drawing engine) comes in two builds; the browser loads one.

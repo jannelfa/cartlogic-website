@@ -21,12 +21,13 @@
   <header class="navbar">
     <div class="container nav-content">
 
-      <a href="#" class="logo-group">
+      <a href="#" class="logo-group" id="nav-logo">
         <img src="images/app-icon-192.png" alt="" class="logo">
         <span class="brand-name">Cart <span>Logic</span></span>
       </a>
 
       <nav>
+        <a href="app/" class="nav-app">Open App</a>
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
         <a href="support.html">Support</a>
@@ -42,6 +43,8 @@
     <div class="container hero-content">
 
       <div class="hero-text">
+
+        <img src="images/app-icon-512.png" alt="Cart Logic logo" class="hero-logo" id="hero-logo">
 
         <div class="hero-brand">Cart <span>Logic</span></div>
 
@@ -104,6 +107,10 @@
         <p>
           Real-time calculations and visual feedback make it easier to manage modern multi-bin cart systems with confidence.
         </p>
+
+        <div class="section-buttons">
+          <a href="app/" class="btn-primary">Open the App</a>
+        </div>
 
       </div>
 
@@ -179,6 +186,10 @@
 
         </div>
 
+      </div>
+
+      <div class="section-buttons center">
+        <a href="app/" class="btn-primary">Open the App</a>
       </div>
 
     </div>
@@ -286,5 +297,17 @@
 
   </footer>
 
+  <script>
+    // Small top-bar logo appears only after the big hero logo scrolls out of view.
+    (function () {
+      var big = document.getElementById('hero-logo');
+      var small = document.getElementById('nav-logo');
+      if (!big || !small || !('IntersectionObserver' in window)) return;
+      small.classList.add('nav-logo-hidden');
+      new IntersectionObserver(function (e) {
+        small.classList.toggle('nav-logo-hidden', e[0].isIntersecting);
+      }, { rootMargin: '-88px 0px 0px 0px' }).observe(big);
+    })();
+  </script>
 </body>
 </html>
