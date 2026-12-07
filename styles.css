@@ -43,9 +43,39 @@ body {
   justify-content: space-between;
 }
 
+.logo-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
 .logo {
-  height: 58px;
-  width: auto;
+  height: 56px;
+  width: 56px;
+  border-radius: 14px;
+}
+
+.brand-name,
+.hero-brand {
+  color: white;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.brand-name {
+  font-size: 28px;
+}
+
+.brand-name span,
+.hero-brand span {
+  color: #22c55e;
+}
+
+.hero-brand {
+  font-size: 44px;
+  margin-bottom: 18px;
 }
 
 nav {
@@ -440,6 +470,23 @@ footer {
 
   .hero-text h1 {
     font-size: 46px;
+  }
+
+  .hero-brand {
+    font-size: 34px;
+  }
+
+  .logo {
+    height: 44px;
+    width: 44px;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .logo-group {
+    gap: 10px;
   }
 
   .hero-text p {
