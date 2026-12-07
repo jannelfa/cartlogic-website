@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="robots" content="noindex">
   <!-- Replaced by `flutter build web --base-href`. The app is served at /app/. -->
   <base href="/app-test/">
 
   <meta charset="UTF-8">
-  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Cart Logic: air cart planning, product allocation and seeding logistics. Works offline.">
   <meta name="theme-color" content="#FFFFFF">
@@ -23,11 +23,19 @@
 
   <style>
     html, body { margin: 0; background: #FFFFFF; }
+    /* Same big logo, same size and spot as the app's own start screen, so only
+       one logo shows. Wide screens get the same grey sides and column (680 px). */
     #cl-loading {
-      position: fixed; inset: 0; display: flex; align-items: center;
-      justify-content: center; background: #FFFFFF; z-index: 1;
+      position: fixed; inset: 0; display: flex; justify-content: center;
+      background: #E9ECF0; z-index: 1;
     }
-    #cl-loading img { width: 120px; height: 120px; }
+    #cl-loading .cl-col {
+      width: min(100vw, 680px); height: 100%; background: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #cl-loading img {
+      width: min(92vw, 625.6px, 88vh); height: min(92vw, 625.6px, 88vh);
+    }
     .cl-banner {
       position: fixed; left: 12px; right: 12px;
       bottom: calc(26px + env(safe-area-inset-bottom));
@@ -73,7 +81,7 @@
   </style>
 </head>
 <body>
-  <div id="cl-loading"><img src="icons/Icon-192.png" alt="Cart Logic"></div>
+  <div id="cl-loading"><div class="cl-col"><img src="icons/splash.png" alt="Cart Logic"></div></div>
 
   <!-- iPhone / iPad: Apple does not let websites install themselves, so show the steps. -->
   <div id="cl-ios-banner" class="cl-banner" role="dialog" aria-label="Get the Cart Logic app">
