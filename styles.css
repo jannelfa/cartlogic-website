@@ -94,6 +94,42 @@ nav a:hover {
   color: white;
 }
 
+.logo-group {
+  transition: opacity 0.25s;
+}
+
+.nav-logo-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-logo {
+  display: block;
+  width: 160px;
+  height: 160px;
+  border-radius: 36px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 40px rgba(34, 197, 94, 0.18);
+}
+
+nav a.nav-app {
+  color: #22c55e;
+}
+
+nav a.nav-app:hover {
+  color: #4ade80;
+}
+
+.section-buttons {
+  margin-top: 32px;
+  display: flex;
+}
+
+.section-buttons.center {
+  justify-content: center;
+  margin-top: 48px;
+}
+
 /* HERO */
 
 .hero {
@@ -457,11 +493,18 @@ footer {
 @media (max-width: 768px) {
 
   nav {
-    gap: 18px;
+    gap: 14px;
   }
 
   nav a {
     font-size: 14px;
+  }
+
+  .hero-logo {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    margin-bottom: 22px;
   }
 
   .hero {

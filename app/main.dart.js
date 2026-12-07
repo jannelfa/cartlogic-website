@@ -50879,9 +50879,9 @@ $3(a,b,c){return new A.tB(new A.e5(b,t.f3))},
 $S:289}
 A.yu.prototype={
 M(a){var s=null,r=A.bg(a,s,t.w).w,q=r.a
-if(q.a<=520)return this.c
-q=r.D2(new A.L(520,q.b))
-return A.v3(A.jz(A.fK(s,A.oA(A.nT(this.c,B.S,s),q),B.v,s,B.El,s,s,s,s,520),s,s),B.HI,!0)}}
+if(q.a<=680)return this.c
+q=r.D2(new A.L(680,q.b))
+return A.v3(A.jz(A.fK(s,A.oA(A.nT(this.c,B.S,s),q),B.v,s,B.El,s,s,s,s,680),s,s),B.HI,!0)}}
 A.a1h.prototype={}
 A.lr.prototype={}
 A.IZ.prototype={
