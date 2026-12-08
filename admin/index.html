@@ -30,7 +30,9 @@
   th { text-align: left; color: #a1a1aa; font-weight: 600; font-size: 13px; padding: 10px 8px; border-bottom: 1px solid #27272a; }
   td { padding: 10px 8px; border-bottom: 1px solid #27272a; }
   td.email { font-weight: 600; word-break: break-all; }
-  .pay { color: #4ade80; }
+  .pay, .ok { color: #4ade80; }
+  #backup { font-size: 14px; font-weight: 600; }
+  #backup a { color: #a1a1aa; margin-left: 6px; }
   .ended { color: #f87171; }
   .signin { max-width: 380px; margin: 60px auto; }
   .signin label { display: block; font-size: 14px; margin: 12px 0 6px; }
@@ -100,6 +102,10 @@
         </table>
       </div>
       <div class="msg" id="panel-msg"></div>
+    </div>
+    <div class="card">
+      <h2>Daily backup</h2>
+      <div id="backup">Loading…</div>
     </div>
   </div>
 </main>
@@ -224,6 +230,28 @@ function render() {
 $('search').oninput = render;
 $('filter').onchange = render;
 
+function when(d) {
+  return new Date(d).toLocaleString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+async function loadBackup() {
+  const box = $('backup');
+  let runs;
+  try { runs = await call('/rest/v1/rpc/cartlogic_backup_status', {}, await token()); }
+  catch (e) { box.innerHTML = '<span class="ended">Backup status is not set up yet.</span>'; return; }
+  if (!runs || !runs.length) { box.innerHTML = '<span class="ended">No backup has run yet.</span>'; return; }
+  const last = runs[0], stale = Date.now() - new Date(last.ran_at) > 26 * 3600000;
+  const span = document.createElement('span');
+  if (!last.ok) { span.className = 'ended'; span.textContent = 'Last backup FAILED: ' + when(last.ran_at) + '.'; }
+  else if (stale) { span.className = 'ended'; span.textContent = 'No backup since ' + when(last.ran_at) + ': the daily run has stopped.'; }
+  else { span.className = 'ok'; span.textContent = 'Last backup worked: ' + when(last.ran_at) + ' (' + last.size_kb + ' KB).'; }
+  box.replaceChildren(span);
+  if (/^https:\/\/github\.com\//.test(last.run_url || '')) {
+    const a = document.createElement('a'); a.href = last.run_url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'details';
+    box.appendChild(a);
+  }
+}
+
 async function load() {
   try {
     users = (await call('/rest/v1/rpc/cartlogic_admin_users', {}, await token())) || [];
@@ -237,6 +265,7 @@ async function load() {
   $('signin').classList.add('hidden');
   $('panel').classList.remove('hidden');
   render();
+  loadBackup();
 }
 
 try { session = JSON.parse(localStorage.getItem(STORE)); } catch (_) { session = null; }
