@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Cart Logic Admin</title>
+<link rel="icon" href="../images/app-icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background: #09090b; color: #fafafa; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-bottom: 1px solid #27272a; }
+  header img { height: 44px; }
+  header a { color: #4ade80; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 28px 60px; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  h1 { margin: 0 0 16px; font-size: 30px; font-weight: 900; }
+  .muted { color: #a1a1aa; font-size: 13px; }
+  .muted button { background: none; border: none; color: #4ade80; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+  .card { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; }
+  h2 { margin: 0 0 16px; font-size: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat { background: #052e16; border: 1px solid #14532d; border-radius: 10px; padding: 12px 14px; }
+  .stat span { display: block; font-size: 13px; color: #bbf7d0; }
+  .stat b { display: block; font-size: 24px; margin-top: 6px; }
+  .tools { display: flex; gap: 10px; margin-bottom: 8px; }
+  input, select { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: #fafafa; }
+  .tools input { flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: #a1a1aa; font-weight: 600; font-size: 13px; padding: 10px 8px; border-bottom: 1px solid #27272a; }
+  td { padding: 10px 8px; border-bottom: 1px solid #27272a; }
+  td.email { font-weight: 600; word-break: break-all; }
+  .pay { color: #4ade80; }
+  .ended { color: #f87171; }
+  .signin { max-width: 380px; margin: 60px auto; }
+  .signin label { display: block; font-size: 14px; margin: 12px 0 6px; }
+  .signin input { width: 100%; }
+  .btn { margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #22c55e; color: #000; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .msg { margin-top: 12px; font-size: 14px; color: #fca5a5; min-height: 1em; }
+  .hidden { display: none; }
+  @media (max-width: 800px) {
+    main, header { padding-left: 14px; padding-right: 14px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .tools { flex-direction: column; }
+    .wrap { overflow-x: auto; }
+    table { min-width: 640px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="../images/logo.png" alt="Cart Logic">
+  <div class="muted">Admin · <a href="../app/">Back to the app</a></div>
+</header>
+<main>
+  <div id="signin" class="card signin hidden">
+    <h2>Admin sign-in</h2>
+    <div id="step-email">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email">
+      <button class="btn" id="send">Send me a code</button>
+    </div>
+    <div id="step-code" class="hidden">
+      <label for="code">Code from the email</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code">
+      <button class="btn" id="verify">Sign in</button>
+    </div>
+    <div class="msg" id="signin-msg"></div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="top">
+      <h1>Admin</h1>
+      <div class="muted">Signed in as <span id="who"></span> · <button id="signout">Sign out</button></div>
+    </div>
+    <div class="card">
+      <h2>Sign-ups, trials and paying</h2>
+      <div class="stats">
+        <div class="stat"><span>Sign-ups</span><b id="s-all">0</b></div>
+        <div class="stat"><span>New this week</span><b id="s-new">0</b></div>
+        <div class="stat"><span>In trial</span><b id="s-trial">0</b></div>
+        <div class="stat"><span>Paying</span><b id="s-paying">0</b></div>
+        <div class="stat"><span>Trial ended, not paying</span><b id="s-ended">0</b></div>
+      </div>
+      <div class="tools">
+        <input id="search" placeholder="Search email">
+        <select id="filter">
+          <option value="all">Everyone</option>
+          <option value="new">New this week</option>
+          <option value="trial">In trial</option>
+          <option value="paying">Paying</option>
+          <option value="ended">Trial ended, not paying</option>
+        </select>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>Email</th><th>Signed up</th><th>Plan</th><th>Last sign-in</th><th>Backup</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="panel-msg"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// Public project address and publishable key (the same ones the app uses). No secrets here.
+// The data is protected in Supabase: only the owner's account gets anything back.
+const URL_ = 'https://fyuwppsmrwijqyxvkffg.supabase.co';
+const KEY = 'sb_publishable_1A3h7f2DaBkfKXvSFsiZWw_mo5FDQtY';
+const STORE = 'cartlogic-admin-session';
+const $ = (id) => document.getElementById(id);
+let session = null, users = [];
+
+async function call(path, body, token) {
+  const headers = { apikey: KEY, 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(URL_ + path, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+  if (!r.ok) {
+    const m = (data && (data.msg || data.message || data.error_description || data.error)) || ('Error ' + r.status);
+    const e = new Error(m); e.status = r.status; throw e;
+  }
+  return data;
+}
+
+function save(s) {
+  session = { access_token: s.access_token, refresh_token: s.refresh_token,
+              expires_at: Date.now() + (s.expires_in || 3600) * 1000, email: s.user && s.user.email };
+  localStorage.setItem(STORE, JSON.stringify(session));
+}
+function clear() { session = null; localStorage.removeItem(STORE); }
+
+async function token() {
+  if (!session) return null;
+  if (Date.now() > session.expires_at - 60000) {
+    save(await call('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token }));
+  }
+  return session.access_token;
+}
+
+function showSignIn(msg) {
+  $('panel').classList.add('hidden');
+  $('signin').classList.remove('hidden');
+  $('step-email').classList.remove('hidden');
+  $('step-code').classList.add('hidden');
+  $('signin-msg').textContent = msg || '';
+}
+
+$('send').onclick = async () => {
+  const email = $('email').value.trim();
+  if (!email) return;
+  $('send').disabled = true; $('signin-msg').textContent = '';
+  try {
+    await call('/auth/v1/otp', { email, create_user: false });
+    $('step-email').classList.add('hidden');
+    $('step-code').classList.remove('hidden');
+    $('code').focus();
+  } catch (e) {
+    $('signin-msg').textContent = 'Could not send a code: ' + e.message;
+  }
+  $('send').disabled = false;
+};
+
+$('verify').onclick = async () => {
+  const email = $('email').value.trim(), code = $('code').value.replace(/\s/g, '');
+  if (!code) return;
+  $('verify').disabled = true; $('signin-msg').textContent = '';
+  try {
+    save(await call('/auth/v1/verify', { type: 'email', email, token: code }));
+    await load();
+  } catch (e) {
+    $('signin-msg').textContent = 'That code did not work: ' + e.message;
+  }
+  $('verify').disabled = false;
+};
+
+$('signout').onclick = () => { clear(); showSignIn(); };
+
+const DAY = 86400000;
+const fmt = (d) => d ? new Date(d).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+
+function status(u, now) {
+  const paid = u.paid_until && new Date(u.paid_until) > now;
+  const trialEnd = new Date(u.trial_ends_at);
+  if (paid) return { key: 'paying', text: 'Paid until ' + fmt(u.paid_until), cls: 'pay' };
+  if (trialEnd > now) {
+    const left = Math.ceil((trialEnd - now) / DAY);
+    return { key: 'trial', text: 'Trial, ' + left + (left === 1 ? ' day' : ' days') + ' left', cls: '' };
+  }
+  if (u.paid_until) return { key: 'ended', text: 'Pass ended ' + fmt(u.paid_until), cls: 'ended' };
+  return { key: 'ended', text: 'Trial ended ' + fmt(u.trial_ends_at), cls: 'ended' };
+}
+
+function render() {
+  const now = new Date(), weekAgo = new Date(now - 7 * DAY);
+  const q = $('search').value.trim().toLowerCase(), f = $('filter').value;
+  const counts = { all: 0, new: 0, trial: 0, paying: 0, ended: 0 };
+  const rows = [];
+  for (const u of users) {
+    const s = status(u, now), isNew = new Date(u.signed_up) > weekAgo;
+    counts.all++; counts[s.key]++; if (isNew) counts.new++;
+    if (q && !(u.email || '').toLowerCase().includes(q)) continue;
+    if (f === 'new' ? !isNew : (f !== 'all' && f !== s.key)) continue;
+    const tr = document.createElement('tr');
+    const cells = [
+      [u.email || '(no email)', 'email'],
+      [fmt(u.signed_up), ''],
+      [s.text, s.cls],
+      [fmt(u.last_sign_in_at), ''],
+      [u.backup_at ? 'Yes, ' + fmt(u.backup_at) : 'No', ''],
+    ];
+    for (const [t, c] of cells) { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.appendChild(td); }
+    rows.push(tr);
+  }
+  $('s-all').textContent = counts.all; $('s-new').textContent = counts.new;
+  $('s-trial').textContent = counts.trial; $('s-paying').textContent = counts.paying; $('s-ended').textContent = counts.ended;
+  $('rows').replaceChildren(...rows);
+  $('panel-msg').textContent = rows.length ? '' : 'Nobody matches.';
+}
+$('search').oninput = render;
+$('filter').onchange = render;
+
+async function load() {
+  try {
+    users = (await call('/rest/v1/rpc/cartlogic_admin_users', {}, await token())) || [];
+  } catch (e) {
+    const owner = /not allowed/i.test(e.message);
+    clear();
+    showSignIn(owner ? 'This page is only for the Cart Logic owner.' : (e.status === 401 ? '' : 'Could not load: ' + e.message));
+    return;
+  }
+  $('who').textContent = session.email || '';
+  $('signin').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  render();
+}
+
+try { session = JSON.parse(localStorage.getItem(STORE)); } catch (_) { session = null; }
+if (session) load(); else showSignIn();
+</script>
+</body>
+</html>
