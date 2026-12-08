@@ -19,7 +19,7 @@
   .muted button { background: none; border: none; color: #4ade80; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
   .card { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; }
   h2 { margin: 0 0 16px; font-size: 18px; }
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 14px; }
   .stat { background: #052e16; border: 1px solid #14532d; border-radius: 10px; padding: 12px 14px; }
   .stat span { display: block; font-size: 13px; color: #bbf7d0; }
   .stat b { display: block; font-size: 24px; margin-top: 6px; }
@@ -84,6 +84,7 @@
         <div class="stat"><span>In trial</span><b id="s-trial">0</b></div>
         <div class="stat"><span>Paying</span><b id="s-paying">0</b></div>
         <div class="stat"><span>Trial ended, not paying</span><b id="s-ended">0</b></div>
+        <div class="stat"><span>Free for life</span><b id="s-free">0</b></div>
       </div>
       <div class="tools">
         <input id="search" placeholder="Search email">
@@ -93,6 +94,7 @@
           <option value="trial">In trial</option>
           <option value="paying">Paying</option>
           <option value="ended">Trial ended, not paying</option>
+          <option value="free">Free for life</option>
         </select>
       </div>
       <div class="wrap">
@@ -192,6 +194,7 @@ const fmt = (d) => d ? new Date(d).toLocaleDateString('en-CA', { month: 'short',
 function status(u, now) {
   const paid = u.paid_until && new Date(u.paid_until) > now;
   const trialEnd = new Date(u.trial_ends_at);
+  if (paid && new Date(u.paid_until).getFullYear() >= 2090) return { key: 'free', text: 'Free for life', cls: 'pay' };
   if (paid) return { key: 'paying', text: 'Paid until ' + fmt(u.paid_until), cls: 'pay' };
   if (trialEnd > now) {
     const left = Math.ceil((trialEnd - now) / DAY);
@@ -204,7 +207,7 @@ function status(u, now) {
 function render() {
   const now = new Date(), weekAgo = new Date(now - 7 * DAY);
   const q = $('search').value.trim().toLowerCase(), f = $('filter').value;
-  const counts = { all: 0, new: 0, trial: 0, paying: 0, ended: 0 };
+  const counts = { all: 0, new: 0, trial: 0, paying: 0, ended: 0, free: 0 };
   const rows = [];
   for (const u of users) {
     const s = status(u, now), isNew = new Date(u.signed_up) > weekAgo;
@@ -223,7 +226,7 @@ function render() {
     rows.push(tr);
   }
   $('s-all').textContent = counts.all; $('s-new').textContent = counts.new;
-  $('s-trial').textContent = counts.trial; $('s-paying').textContent = counts.paying; $('s-ended').textContent = counts.ended;
+  $('s-trial').textContent = counts.trial; $('s-paying').textContent = counts.paying; $('s-ended').textContent = counts.ended; $('s-free').textContent = counts.free;
   $('rows').replaceChildren(...rows);
   $('panel-msg').textContent = rows.length ? '' : 'Nobody matches.';
 }
