@@ -148,12 +148,13 @@
     wire(andB, function () { store(DISMISS, String(Date.now())); });
     wire(readyB);
 
-    // Wait until the app's first-launch disclaimer has been accepted, so the
-    // install card never sits on top of it.
+    // Wait until the app's first-launch disclaimer has been accepted and the
+    // first-use tips are closed, so the install card never sits on top of them.
     function later(fn) {
       var tries = 0;
       (function check() {
-        if (store('flutter.legal_first_launch_ack_v1') === 'true') { setTimeout(fn, 1200); return; }
+        if (store('flutter.legal_first_launch_ack_v1') === 'true' &&
+            store('flutter.cart_tips_seen_v1') === 'true') { setTimeout(fn, 1200); return; }
         if (++tries < 1800) setTimeout(check, 1000);
       })();
     }
